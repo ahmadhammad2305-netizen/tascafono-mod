@@ -35,7 +35,7 @@ public final class ProvaTelefono implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext c) {
-        try (TestSingleplayerContext mondo = c.worldBuilder().setUseConsistentSettings(!"normale".equals(System.getenv("MONDO"))).create()) {
+        try (TestSingleplayerContext mondo = c.worldBuilder().create()) {
             mondo.getClientWorld().waitForChunksRender();
             mondo.getServer().runCommand("fill ~-3 ~-1 ~6 ~3 ~3 ~8 minecraft:oak_planks");
             mondo.getServer().runCommand("setblock ~2 ~ ~4 minecraft:poppy");
