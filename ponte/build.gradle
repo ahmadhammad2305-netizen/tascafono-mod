@@ -1,0 +1,30 @@
+plugins { id 'java' }
+
+version = rootProject.version
+base { archivesName = 'tascafono-ponte' }
+
+repositories {
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+    compileOnly 'io.netty:netty-transport:4.2.7.Final'
+    compileOnly 'io.netty:netty-buffer:4.2.7.Final'
+}
+
+sourceSets { main { java { srcDir '../comune/java' } } }
+
+processResources {
+    def v = project.version
+    inputs.property 'version', v
+    filesMatching('plugin.yml') { expand version: v }
+}
+
+jar { manifest { attributes 'Main-Class': 'it.tascafono.ponte.Avvio' } }
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+}

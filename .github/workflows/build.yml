@@ -16,8 +16,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: {gradle-version: '9.2.1'}
       - run: gradle build --stacktrace
-      - uses: actions/upload-artifact@v4
-        with: {name: tascafono, path: build/libs/, if-no-files-found: error}
+
+
+      - name: Server Paper con il ponte
+        run: |
+          U="tascafono-mod (https://github.com/$GITHUB_REPOSITORY)"
+          mkdir -p /tmp/paper/plugins/TascaFonoPonte && cd /tmp/paper
+          curl -fsS -A "$U" -o paper.jar "$(curl -fsS -A "$U" https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds/latest | jq -r '.downloads."server:default".url')"
+          cp $GITHUB_WORKSPACE/ponte/build/libs/*.jar plugins/
+          echo 'verifica-account: false' > plugins/TascaFonoPonte/config.yml
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nview-distance=3\nserver-ip=127.0.0.1\n' > server.properties
+          nohup java -Xmx1500M -Dcom.mojang.eula.agree=true -jar paper.jar nogui > paper.log 2>&1 &
+          for i in $(seq 1 60); do grep -q 'Done (' /tmp/paper/paper.log && break; sleep 3; done
+          grep -iE 'ponte|Done \(|ERROR' /tmp/paper/paper.log
+          # il server deve ancora rispondere ai normali giocatori
+          python3 - <<'P'
+          import socket,struct
+          s=socket.create_connection(('127.0.0.1',25565),5);h=b'127.0.0.1'
+          b=b'\x00\x86\x06'+bytes([len(h)])+h+struct.pack('>H',25565)+b'\x01'
+          s.sendall(bytes([len(b)])+b+b'\x01\x00');r=s.recv(2000);assert b'1.21.11' in r,r;print('PAPER RISPONDE AI GIOCATORI')
+          P
       - name: Prova dentro Minecraft
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
@@ -32,7 +50,8 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/u/jar /tmp/u/prova
-          cp build/libs/*.jar /tmp/u/jar/ || true
+          cp build/libs/*.jar ponte/build/libs/*.jar /tmp/u/jar/ || true
+          cp /tmp/paper/paper.log /tmp/u/prova/ || true
           for d in screenshots tascafono crash-reports; do cp -r build/run/clientGameTest/$d /tmp/u/prova/ 2>/dev/null || true; done
           cp build/run/clientGameTest/logs/latest.log /tmp/u/prova/ 2>/dev/null || true
           cd /tmp/u && git init -q -b risultati && git config user.name github-actions && git config user.email actions@github.com

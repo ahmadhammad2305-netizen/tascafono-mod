@@ -51,6 +51,7 @@ public final class TascaFonoClient implements ClientModInitializer {
         });
 
         HudElementRegistry.addLast(id("mirino"), (g, t) -> Mirino.disegna(g));
+        HudElementRegistry.addLast(id("avvisi"), (g, t) -> Avvisi.disegna(g));
         for (Identifier e : new Identifier[]{VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR,
                 VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR, VanillaHudElements.FOOD_BAR,
                 VanillaHudElements.AIR_BAR, VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL,
@@ -62,11 +63,13 @@ public final class TascaFonoClient implements ClientModInitializer {
     }
 
     private static void tic(Minecraft mc) {
+        Telefonia.tic(mc);
         if (mc.level == null || mc.player == null) {
             Fotocamera.chiudi();
             inMano = false;
             return;
         }
+        Telefonia.entraNelMondo();
         if (Fotocamera.attiva && mc.screen != null) Fotocamera.chiudi();
         while (tasto.consumeClick()) {
             if (mc.screen != null) continue;

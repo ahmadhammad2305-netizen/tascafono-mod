@@ -1,0 +1,5 @@
+# Controlla con Mojang che ogni telefono appartenga davvero al suo account.
+# Lascialo su true: se lo spegni, chiunque puo' fingersi un altro giocatore.
+verifica-account: true
+# Quanti telefoni possono collegarsi insieme
+massimo-telefoni: 200

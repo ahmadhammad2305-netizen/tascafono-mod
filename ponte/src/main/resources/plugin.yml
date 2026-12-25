@@ -1,0 +1,5 @@
+name: TascaFonoPonte
+version: '${version}'
+main: it.tascafono.ponte.PontePlugin
+api-version: '1.21'
+description: Fa parlare i TascaFono anche tra server diversi, usando la porta del gioco.
