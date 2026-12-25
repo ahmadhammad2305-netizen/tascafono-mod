@@ -131,7 +131,7 @@ public final class SchermoTelefono extends Screen {
             for (int i = zone.size() - 1; i >= 0; i--) {
                 Zona z = zone.get(i);
                 if (z.dentro(e.x(), e.y())) {
-                    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.5f, .3f));
+                    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.5f, .3f));
                     z.azione.run();
                     return true;
                 }
