@@ -203,6 +203,11 @@ public final class SchermoTelefono extends Screen {
         super.render(g, x, y, t);
     }
 
+    private String corto(String s, int largo) {
+        if (font.width(s) <= largo) return s;
+        return font.plainSubstrByWidth(s, largo - font.width("…")).stripTrailing() + "…";
+    }
+
     private void spegni() {
         onClose();
         TascaFonoClient.inMano = false;
@@ -266,7 +271,7 @@ public final class SchermoTelefono extends Screen {
         Tinte.testo(g, font, "Note", x + 7, y3 + 5, .9f, Tinte.CORALLO_SCURO);
         List<String> n = Appunti.tutte();
         String ultima = n.isEmpty() ? "Ancora nessuna nota" : n.getFirst().lines().findFirst().orElse("");
-        Tinte.testo(g, font, font.plainSubstrByWidth(ultima, (int) ((w - 14) / .8f)), x + 7, y3 + 16, .8f, Tinte.NOTTE);
+        Tinte.testo(g, font, corto(ultima, (int) ((w - 14) / .8f)), x + 7, y3 + 16, .8f, Tinte.NOTTE);
     }
 
     private void titolo(GuiGraphics g, String s, int c) {
@@ -300,7 +305,7 @@ public final class SchermoTelefono extends Screen {
             immagine(g, p, x, y, lw, lh);
             if (su) g.renderOutline(x, y, lw, lh, Tinte.MIELE);
         }
-        Tinte.testo(g, font, l.size() + (l.size() == 1 ? " foto" : " foto"), sx + 7, sy + SH - 11, .8f, Tinte.GRIGIO);
+        Tinte.testo(g, font, l.size() + " foto", sx + 7, sy + SH - 11, .8f, Tinte.GRIGIO);
     }
 
     private void immagine(GuiGraphics g, Path p, int x, int y, int w, int h) {
@@ -340,9 +345,9 @@ public final class SchermoTelefono extends Screen {
             Tinte.tondo(g, sx + 5, y, SW - 10, 23, 4, su ? 0xFFFFFFFF : 0xFFECE1CA);
             g.fill(sx + 5, y + 5, sx + 7, y + 18, Tinte.CORALLO);
             List<String> r = l.get(i).lines().toList();
-            Tinte.testo(g, font, font.plainSubstrByWidth(r.getFirst(), SW - 26), sx + 12, y + 4, .9f, Tinte.NOTTE);
+            Tinte.testo(g, font, corto(r.getFirst(), SW - 26), sx + 12, y + 4, .9f, Tinte.NOTTE);
             String sotto = r.size() > 1 ? r.get(1) : l.get(i).length() + " caratteri";
-            Tinte.testo(g, font, font.plainSubstrByWidth(sotto, SW - 10), sx + 12, y + 14, .7f, 0xFF6E7F80);
+            Tinte.testo(g, font, corto(sotto, SW - 10), sx + 12, y + 14, .7f, 0xFF6E7F80);
         }
     }
 
