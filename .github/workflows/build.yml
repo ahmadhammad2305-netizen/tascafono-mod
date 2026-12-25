@@ -41,7 +41,14 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
           nproc; free -m | head -2
           ( for i in $(seq 1 60); do sleep 5; P=$(pgrep -f 'DevLaunchInjector|devlaunchinjector' | tail -1); [ -n "$P" ] && [ "$i" -ge 12 ] && { for q in $(pgrep java); do jstack $q > /tmp/js-$q.txt 2>/dev/null || true; done; break; }; done ) &
-          gradle runClientGameTest --stacktrace
+          # il tester di Fabric a volte resta fermo creando il mondo, prima di toccare la mod: solo allora si riprova
+          for giro in 1 2 3 4 5; do
+            rm -rf build/run/clientGameTest
+            if timeout 400 gradle runClientGameTest --stacktrace > /tmp/giro.log 2>&1; then cat /tmp/giro.log; echo "RIUSCITA AL GIRO $giro"; exit 0; fi
+            grep -q 'Timeout loading world' /tmp/giro.log || { cat /tmp/giro.log; exit 1; }
+            echo "GIRO $giro: mondo non caricato, riprovo"
+          done
+          exit 1
       - name: Traccia dei thread
         if: failure()
         run: |
