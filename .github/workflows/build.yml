@@ -69,4 +69,4 @@ jobs:
           cp build/run/clientGameTest/logs/latest.log /tmp/u/prova/ 2>/dev/null || true
           cd /tmp/u && git init -q -b risultati && git config user.name github-actions && git config user.email actions@github.com
           git add -A && git commit -qm "Risultati di $GITHUB_SHA"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" risultati
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" risultati || echo "Risultati gia salvati da un altra macchina"
