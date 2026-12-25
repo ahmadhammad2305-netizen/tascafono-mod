@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "tascafono",
+  "version": "${version}",
+  "name": "TascaFono",
+  "description": "Uno smartphone originale: fotocamera, selfie, galleria e note. Nessuna connessione a internet.",
+  "authors": ["Hammad"],
+  "icon": "assets/tascafono/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["it.tascafono.TascaFonoClient"] },
+  "mixins": ["tascafono.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

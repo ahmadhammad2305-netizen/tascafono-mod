@@ -1,0 +1,33 @@
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '21'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '9.2.1'}
+      - run: gradle build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with: {name: tascafono, path: build/libs/, if-no-files-found: error}
+      - name: Prova dentro Minecraft
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
+          xvfb-run -a -s "-screen 0 1280x960x24" gradle runClientGameTest --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prova
+          path: |
+            build/run/clientGameTest/screenshots/
+            build/run/clientGameTest/tascafono/
+            build/run/clientGameTest/logs/latest.log
+            build/run/clientGameTest/crash-reports/

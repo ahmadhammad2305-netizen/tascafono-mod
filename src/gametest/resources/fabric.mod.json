@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "tascafono-test",
+  "version": "1.0.0",
+  "name": "TascaFono test",
+  "environment": "client",
+  "entrypoints": { "fabric-client-gametest": ["it.tascafono.test.ProvaTelefono"] }
+}
