@@ -158,7 +158,7 @@ public final class ProvaTelefono implements FabricClientGameTest {
         c.waitForScreen(SchermoTelefono.class);
         c.waitTicks(3);
         c.takeScreenshot("e-in-arrivo");
-        clic(c, 30, 75); // Rispondi
+        clic(c, 27, 55); // Rispondi
         c.waitFor(mc -> Telefonia.chiamata == Telefonia.Chiamata.IN_CORSO && stato.get().equals("incorso"));
         for (int i = 0; i < 25; i++) {
             nina.voce(new byte[Audio.PEZZO]);
