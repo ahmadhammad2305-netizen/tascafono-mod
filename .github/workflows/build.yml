@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,13 +21,20 @@ jobs:
       - name: Prova dentro Minecraft
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
-          xvfb-run -a -s "-screen 0 1280x960x24" gradle runClientGameTest --stacktrace
-      - uses: actions/upload-artifact@v4
+          nproc; free -m | head -2
+          ( for i in $(seq 1 60); do sleep 5; P=$(pgrep -f 'DevLaunchInjector|devlaunchinjector' | tail -1); [ -n "$P" ] && [ "$i" -ge 12 ] && { for q in $(pgrep java); do jstack $q > /tmp/js-$q.txt 2>/dev/null || true; done; break; }; done ) &
+          gradle runClientGameTest --stacktrace
+      - name: Traccia dei thread
+        if: failure()
+        run: |
+          for f in /tmp/js-*.txt; do grep -q 'Render thread' $f && { echo "TRACCIA $f"; grep -A28 -E '^"(Render thread|Server thread|Test thread|Worker-Main-[0-9]+)"' $f; }; done || true
+      - name: Raccoglie i risultati
         if: always()
-        with:
-          name: prova
-          path: |
-            build/run/clientGameTest/screenshots/
-            build/run/clientGameTest/tascafono/
-            build/run/clientGameTest/logs/latest.log
-            build/run/clientGameTest/crash-reports/
+        run: |
+          mkdir -p /tmp/u/jar /tmp/u/prova
+          cp build/libs/*.jar /tmp/u/jar/ || true
+          for d in screenshots tascafono crash-reports; do cp -r build/run/clientGameTest/$d /tmp/u/prova/ 2>/dev/null || true; done
+          cp build/run/clientGameTest/logs/latest.log /tmp/u/prova/ 2>/dev/null || true
+          cd /tmp/u && git init -q -b risultati && git config user.name github-actions && git config user.email actions@github.com
+          git add -A && git commit -qm "Risultati di $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" risultati
